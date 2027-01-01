@@ -4,6 +4,27 @@ declare(strict_types=1);
 
 class TileHomeBuilder extends IPSModule
 {
+
+    public function GetConfigurationForm()
+    {
+        require_once dirname(__DIR__) . '/libs/AWFormStandard.php';
+        return \AWFormStandard202701::render(file_get_contents(__DIR__ . '/form.json'), dirname(__DIR__) . '/library.json', 'THB', 'Automatische-Visualisierung');
+    }
+
+    /** Explicit UI refresh only; do not apply settings or operate devices. */
+    public function RefreshConfigurationForm(): bool
+    {
+        if (function_exists('IPS_HasChanges') && IPS_HasChanges($this->InstanceID)) {
+            echo 'Es gibt offene Einstellungen. Bitte zuerst Übernehmen.';
+            return false;
+        }
+        if (!method_exists($this, 'ReloadForm')) {
+            echo 'Formularaktualisierung ist in dieser Symcon-Version nicht verfügbar.';
+            return false;
+        }
+        return $this->ReloadForm() !== false;
+    }
+
     private const MULTI_ROOM_MODULE = '{5D1D3B42-2B8E-4C5E-AE9A-4E8E2C00E9F4}';
     private const ROOM_MODULE = '{0E33BB6A-B5A7-4D25-883A-EDF0551DB5C3}';
 
